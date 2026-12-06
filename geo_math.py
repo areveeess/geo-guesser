@@ -23,26 +23,29 @@ def arc_km(angle_deg):
 
 def chord_to_angle_deg(chord_km):
     a = chord_km/(2*EARTH_RADIUS_KM)
-    return math.degrees(2*math.asin(a))
+    b= min(1,math.asin(a))
+    return math.degrees(2*b)
 
+def to_xyz(lat, lon):
+    lat_rad = math.radians(lat)
+    lon_rad = math.radians(lon)
+    x = EARTH_RADIUS_KM*math.cos(lat_rad)*math.cos(lon_rad)
+    y = EARTH_RADIUS_KM*math.cos(lat_rad)*math.sin(lon_rad)
+    z = EARTH_RADIUS_KM*math.sin(lat_rad)
+    return x, y, z
 
-print(lon_gap(179, -179))   # should be 2
-print(lon_gap(10, 30))      # should be 20
-print(lon_gap(-170, 170))   # should be 20
-print(lon_gap(0, 180))      # should be 180
+def great_circle_km(lat1, lon1, lat2, lon2):
+    x1, y1, z1 = to_xyz(lat1, lon1)
+    x2, y2, z2 = to_xyz(lat2, lon2)
+    dx = x1-x2
+    dy = y1-y2
+    dz = z1-z2
+    chord = math.sqrt(dx**2+dy**2+dz**2)
+    angle = chord_to_angle_deg(chord)
+    km = arc_km(angle)
+    return km
 
-print(km_per_lon_degree(0))    # equator
-print(km_per_lon_degree(60))
-print(km_per_lon_degree(90))
-
-print(round(approx_distance_km(28.61, 77.21, 19.08, 72.88)))
-print(round(approx_distance_km(-17.7, 178.0, -17.7, -179.0)))  
-print(round(approx_distance_km(60, 0, -60, 180)))
-
-print(round(arc_km(180)))   # should be 20015
-print(round(arc_km(20)))    # should be 2224
-print(round(arc_km(1), 1))  # should be 111.2
-
-print(round(chord_to_angle_deg(12742)))   # chord = 2R: a tunnel straight through the centre
-print(round(chord_to_angle_deg(6371)))    # chord = R
-print(round(chord_to_angle_deg(0)))       # chord = 0
+print(round(great_circle_km(28.61, 77.21, 19.08, 72.88)))    # Delhi → Mumbai, about 1,150
+print(round(great_circle_km(-17.7, 178.0, -17.7, -179.0)))   # Fiji, flat version said 318
+print(round(great_circle_km(80, 0, 80, 180)))                # over the pole, should be 2,224
+print(round(great_circle_km(60, 0, -60, 180)))               # flat version said 24,056
