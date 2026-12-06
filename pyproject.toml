@@ -7,7 +7,10 @@ authors = [
     { name = "Raj Vardhan Singh", email = "rvsreigns@gmail.com" }
 ]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "torch>=2.11.0",
+    "torchvision>=0.26.0",
+]
 
 [project.scripts]
 geo-guesser = "geo_guesser:main"
@@ -15,3 +18,16 @@ geo-guesser = "geo_guesser:main"
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
+]
+torchvision = [
+  { index = "pytorch-cu130", marker = "sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
