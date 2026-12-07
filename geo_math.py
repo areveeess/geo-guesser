@@ -23,8 +23,8 @@ def arc_km(angle_deg):
 
 def chord_to_angle_deg(chord_km):
     a = chord_km/(2*EARTH_RADIUS_KM)
-    b= min(1,math.asin(a))
-    return math.degrees(2*b)
+    a = min(1, a)
+    return math.degrees(2*math.asin(a))
 
 def to_xyz(lat, lon):
     lat_rad = math.radians(lat)
@@ -44,8 +44,3 @@ def great_circle_km(lat1, lon1, lat2, lon2):
     angle = chord_to_angle_deg(chord)
     km = arc_km(angle)
     return km
-
-print(round(great_circle_km(28.61, 77.21, 19.08, 72.88)))    # Delhi → Mumbai, about 1,150
-print(round(great_circle_km(-17.7, 178.0, -17.7, -179.0)))   # Fiji, flat version said 318
-print(round(great_circle_km(80, 0, 80, 180)))                # over the pole, should be 2,224
-print(round(great_circle_km(60, 0, -60, 180)))               # flat version said 24,056
